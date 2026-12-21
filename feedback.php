@@ -13,24 +13,28 @@ $rating = filter_input(INPUT_POST, 'rating', FILTER_VALIDATE_INT, [
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
+    /* Check CSRF token */
     if (!isValidToken((string) filter_input(INPUT_POST, 'token'))) {
         http_response_code(403);
         exit('Permintaan tidak sah.');
     }
 
+    /* Validate name */
     if ($name === '' || mb_strlen($name) > 50) {
         $errors[] = 'Isi nama (tidak melebihi 50 aksara).';
     }
 
-    // Email validation (added)
+    /* Validate email */
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $errors[] = 'Sila masukkan alamat e-mel yang sah.';
     }
 
+    /* Validate rating */
     if (!is_int($rating)) {
         $errors[] = 'Beri penilaian dari 1 hingga 5.';
     }
 
+    /* Validate CAPTCHA */
     if (!isCorrectCaptcha(trim((string) filter_input(INPUT_POST, 'captcha')))) {
         $errors[] = 'Jawapan CAPTCHA salah.';
     }
@@ -44,6 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Maklum Balas</title>
 </head>
 
@@ -52,6 +57,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <h1>Maklum Balas Kursus</h1>
 
 <?php if ($success): ?>
+
+    <h2>Terima Kasih!</h2>
 
     <p>
         Terima kasih, <?= escape($name) ?>.
@@ -75,35 +82,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <p>
             Nama:
             <input
+                type="text"
                 name="name"
                 value="<?= escape($name) ?>"
-                required
             >
         </p>
 
-        <!-- Email field added -->
         <p>
             E-mel:
             <input
-                type="email"
+                type="text"
                 name="email"
                 value="<?= escape($email) ?>"
-                required
             >
         </p>
 
         <p>
             Penilaian (1–5):
             <input
+                type="text"
                 name="rating"
                 value="<?= escape((string) $rating) ?>"
-                required
             >
         </p>
 
         <p>
             Berapakah <?= newCaptcha() ?>?
-            <input name="captcha" required>
+            <input
+                type="text"
+                name="captcha"
+            >
         </p>
 
         <button type="submit">Hantar</button>
